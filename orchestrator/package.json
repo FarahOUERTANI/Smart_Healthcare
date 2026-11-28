@@ -1,0 +1,18 @@
+{
+  "name": "orchestrator",
+  "version": "1.0.0",
+  "description": "Orchestrateur du processus métier (gRPC -> SOAP -> REST -> SOAP -> GraphQL)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@grpc/proto-loader": "^0.7.13",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "soap": "^1.1.5"
+  }
+}

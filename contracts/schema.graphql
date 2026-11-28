@@ -1,0 +1,194 @@
+# Contrat GraphQL (SDL) du service "Tableau de Bord Médical & Consolidation de Santé"
+# Smart Healthcare — Service Oriented Computing 2026-2027
+
+enum NiveauRisque {
+  FAIBLE
+  MODERE
+  ELEVE
+  CRITIQUE
+}
+
+enum Gravite {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum StatutFiche {
+  OUVERTE
+  EN_COURS
+  CLOTUREE
+}
+
+type ConstanteVitale {
+  horodatage: String!
+  frequenceCardiaque: Int!
+  spo2: Int!
+  temperature: Float!
+  tensionSystolique: Int!
+  tensionDiastolique: Int!
+  frequenceRespiratoire: Int!
+  chuteDetectee: Boolean!
+}
+
+type Alerte {
+  id: ID!
+  patientId: ID!
+  type: String!
+  gravite: Gravite!
+  message: String!
+  horodatage: String!
+}
+
+type Traitement {
+  medicament: String!
+  posologie: String!
+  debut: String!
+  fin: String
+}
+
+type Soin {
+  date: String!
+  type: String!
+  description: String!
+  praticien: String!
+}
+
+type CompteParCle {
+  cle: String!
+  total: Int!
+}
+
+type ResumeSoins {
+  totalSoins: Int!
+  parType: [CompteParCle!]!
+  premierSoin: String
+  dernierSoin: Soin
+}
+
+type Patient {
+  id: ID!
+  nom: String!
+  prenom: String!
+  age: Int!
+  sexe: String!
+  service: String!
+  pathologies: [String!]!
+  niveauRisque: NiveauRisque!
+  medecinReferent: String!
+  "Dernière mesure reçue en temps réel (alimentée par le flux gRPC)"
+  derniereConstante: ConstanteVitale
+  constantes(limit: Int = 10): [ConstanteVitale!]!
+  alertes(limit: Int = 5): [Alerte!]!
+  traitements(actifsSeulement: Boolean = true): [Traitement!]!
+  "Historique de soins filtrable (agrégation à la demande)"
+  historiqueSoins(type: String, depuis: String, limit: Int): [Soin!]!
+  resumeSoins: ResumeSoins!
+  interventions: [FicheIntervention!]!
+}
+
+type InfoAssurance {
+  droitsOuverts: Boolean!
+  regime: String
+  tauxRemboursement: Int
+  numeroAssure: String
+  motif: String
+}
+
+type ActionUrgence {
+  type: String!
+  reference: String!
+  details: String!
+  heurePrevue: String
+}
+
+type EtapeWorkflow {
+  etape: String!
+  protocole: String!
+  statut: String!
+  dureeMs: Int!
+  detail: String
+}
+
+type FicheIntervention {
+  id: ID!
+  patient: Patient!
+  alerte: Alerte!
+  assurance: InfoAssurance!
+  action: ActionUrgence!
+  feuilleDeSoins: String
+  statut: StatutFiche!
+  creeLe: String!
+  chronologie: [EtapeWorkflow!]!
+}
+
+type Statistiques {
+  totalPatients: Int!
+  parRisque: [CompteParCle!]!
+  parService: [CompteParCle!]!
+  alertesDernieresHeure: Int!
+  interventionsOuvertes: Int!
+}
+
+input FiltrePatients {
+  service: String
+  pathologie: String
+  niveauRisque: NiveauRisque
+  recherche: String
+}
+
+type Query {
+  patients(filtre: FiltrePatients): [Patient!]!
+  patient(id: ID!): Patient
+  services: [String!]!
+  fichesIntervention(statut: StatutFiche, limit: Int = 20): [FicheIntervention!]!
+  ficheIntervention(id: ID!): FicheIntervention
+  statistiques: Statistiques!
+}
+
+input AlerteInput {
+  id: ID!
+  type: String!
+  gravite: Gravite!
+  message: String!
+  horodatage: String!
+}
+
+input InfoAssuranceInput {
+  droitsOuverts: Boolean!
+  regime: String
+  tauxRemboursement: Int
+  numeroAssure: String
+  motif: String
+}
+
+input ActionUrgenceInput {
+  type: String!
+  reference: String!
+  details: String!
+  heurePrevue: String
+}
+
+input EtapeWorkflowInput {
+  etape: String!
+  protocole: String!
+  statut: String!
+  dureeMs: Int!
+  detail: String
+}
+
+input FicheInterventionInput {
+  patientId: ID!
+  alerte: AlerteInput!
+  assurance: InfoAssuranceInput!
+  action: ActionUrgenceInput!
+  feuilleDeSoins: String
+  chronologie: [EtapeWorkflowInput!]!
+}
+
+type Mutation {
+  "Utilisée par l'orchestrateur pour publier la fiche d'intervention d'urgence"
+  creerFicheIntervention(input: FicheInterventionInput!): FicheIntervention!
+  mettreAJourStatutFiche(id: ID!, statut: StatutFiche!): FicheIntervention
+  changerNiveauRisque(patientId: ID!, niveau: NiveauRisque!): Patient
+}

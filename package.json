@@ -1,0 +1,16 @@
+{
+  "name": "smart-healthcare",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme Smart Healthcare - Service Oriented Computing (SOAP, REST, GraphQL, gRPC)",
+  "scripts": {
+    "install:all": "npm install && npm --prefix services/soap-dossier install && npm --prefix services/rest-portail install && npm --prefix services/grpc-telemetry install && npm --prefix services/graphql-dashboard install && npm --prefix orchestrator install && npm --prefix gateway install && npm --prefix client install",
+    "dev": "concurrently -k -n soap,rest,grpc,sensor,graphql,orch,gw,web -c yellow,green,magenta,gray,red,cyan,blue,white \"npm --prefix services/soap-dossier start\" \"npm --prefix services/rest-portail start\" \"npm --prefix services/grpc-telemetry start\" \"npm --prefix services/grpc-telemetry run sensor\" \"npm --prefix services/graphql-dashboard start\" \"npm --prefix orchestrator start\" \"npm --prefix gateway start\" \"npm --prefix client run dev\"",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

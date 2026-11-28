@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Contrat SOAP 1.1 (document/literal) du service
+  "Dossier Patient Informatisé & Facturation Assurance (CNAM)".
+  Smart Healthcare — Service Oriented Computing 2026-2027
+-->
+<definitions name="DossierPatientService"
+    targetNamespace="http://smarthealth.tn/dossier"
+    xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:tns="http://smarthealth.tn/dossier"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+  <types>
+    <xsd:schema targetNamespace="http://smarthealth.tn/dossier" elementFormDefault="qualified">
+
+      <!-- ===== Types complexes ===== -->
+      <xsd:complexType name="Acte">
+        <xsd:sequence>
+          <xsd:element name="numeroFeuille" type="xsd:string"/>
+          <xsd:element name="dateActe" type="xsd:date"/>
+          <xsd:element name="codeActe" type="xsd:string"/>
+          <xsd:element name="libelle" type="xsd:string"/>
+          <xsd:element name="lettreCle" type="xsd:string"/>
+          <xsd:element name="coefficient" type="xsd:int"/>
+          <xsd:element name="montant" type="xsd:decimal"/>
+          <xsd:element name="tauxRemboursement" type="xsd:int"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="medecin" type="xsd:string"/>
+          <xsd:element name="etablissement" type="xsd:string"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="ListeActes">
+        <xsd:sequence>
+          <xsd:element name="acte" type="tns:Acte" minOccurs="0" maxOccurs="unbounded"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <xsd:complexType name="Garantie">
+        <xsd:sequence>
+          <xsd:element name="codeActe" type="xsd:string"/>
+          <xsd:element name="libelle" type="xsd:string"/>
+          <xsd:element name="lettreCle" type="xsd:string"/>
+          <xsd:element name="tarifConventionnel" type="xsd:decimal"/>
+          <xsd:element name="tauxRemboursement" type="xsd:int"/>
+          <xsd:element name="montantRembourse" type="xsd:decimal"/>
+          <xsd:element name="resteACharge" type="xsd:decimal"/>
+          <xsd:element name="accordPrealable" type="xsd:boolean"/>
+        </xsd:sequence>
+      </xsd:complexType>
+
+      <!-- ===== verifierDroitsCNAM ===== -->
+      <xsd:element name="verifierDroitsCNAM">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+            <xsd:element name="codeActe" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="verifierDroitsCNAMResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="droitsOuverts" type="xsd:boolean"/>
+            <xsd:element name="numeroAssure" type="xsd:string"/>
+            <xsd:element name="codeVignette" type="xsd:string"/>
+            <xsd:element name="dateFinValidite" type="xsd:date"/>
+            <xsd:element name="regime" type="xsd:string"/>
+            <xsd:element name="filiere" type="xsd:string"/>
+            <xsd:element name="tauxRemboursement" type="xsd:int"/>
+            <xsd:element name="plafondRestant" type="xsd:decimal"/>
+            <xsd:element name="motif" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- ===== emettreFeuilleDeSoins ===== -->
+      <xsd:element name="emettreFeuilleDeSoins">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+            <xsd:element name="codeActe" type="xsd:string"/>
+            <xsd:element name="medecin" type="xsd:string"/>
+            <xsd:element name="dateActe" type="xsd:date" minOccurs="0"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="emettreFeuilleDeSoinsResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="numeroFeuille" type="xsd:string"/>
+            <xsd:element name="statut" type="xsd:string"/>
+            <xsd:element name="montantTotal" type="xsd:decimal"/>
+            <xsd:element name="tauxRemboursement" type="xsd:int"/>
+            <xsd:element name="montantRembourse" type="xsd:decimal"/>
+            <xsd:element name="ticketModerateur" type="xsd:decimal"/>
+            <xsd:element name="dateEmission" type="xsd:dateTime"/>
+            <xsd:element name="signatureCertifiee" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- ===== consulterHistorique ===== -->
+      <xsd:element name="consulterHistorique">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consulterHistoriqueResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+            <xsd:element name="nombreActes" type="xsd:int"/>
+            <xsd:element name="totalDepenses" type="xsd:decimal"/>
+            <xsd:element name="totalRembourse" type="xsd:decimal"/>
+            <xsd:element name="actes" type="tns:ListeActes"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- ===== consulterDossier ===== -->
+      <xsd:element name="consulterDossier">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="consulterDossierResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+            <xsd:element name="nom" type="xsd:string"/>
+            <xsd:element name="prenom" type="xsd:string"/>
+            <xsd:element name="dateNaissance" type="xsd:date"/>
+            <xsd:element name="sexe" type="xsd:string"/>
+            <xsd:element name="groupeSanguin" type="xsd:string"/>
+            <xsd:element name="allergies" type="xsd:string"/>
+            <xsd:element name="antecedents" type="xsd:string"/>
+            <xsd:element name="medecinTraitant" type="xsd:string"/>
+            <xsd:element name="adresse" type="xsd:string"/>
+            <xsd:element name="contactUrgence" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+
+      <!-- ===== comparerGaranties ===== -->
+      <xsd:element name="comparerGaranties">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="identifiantPatient" type="xsd:string"/>
+            <xsd:element name="codeActeA" type="xsd:string"/>
+            <xsd:element name="codeActeB" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="comparerGarantiesResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="regime" type="xsd:string"/>
+            <xsd:element name="garantieA" type="tns:Garantie"/>
+            <xsd:element name="garantieB" type="tns:Garantie"/>
+            <xsd:element name="conclusion" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </types>
+
+  <!-- ===== Messages ===== -->
+  <message name="verifierDroitsCNAMInput"><part name="parameters" element="tns:verifierDroitsCNAM"/></message>
+  <message name="verifierDroitsCNAMOutput"><part name="parameters" element="tns:verifierDroitsCNAMResponse"/></message>
+  <message name="emettreFeuilleDeSoinsInput"><part name="parameters" element="tns:emettreFeuilleDeSoins"/></message>
+  <message name="emettreFeuilleDeSoinsOutput"><part name="parameters" element="tns:emettreFeuilleDeSoinsResponse"/></message>
+  <message name="consulterHistoriqueInput"><part name="parameters" element="tns:consulterHistorique"/></message>
+  <message name="consulterHistoriqueOutput"><part name="parameters" element="tns:consulterHistoriqueResponse"/></message>
+  <message name="consulterDossierInput"><part name="parameters" element="tns:consulterDossier"/></message>
+  <message name="consulterDossierOutput"><part name="parameters" element="tns:consulterDossierResponse"/></message>
+  <message name="comparerGarantiesInput"><part name="parameters" element="tns:comparerGaranties"/></message>
+  <message name="comparerGarantiesOutput"><part name="parameters" element="tns:comparerGarantiesResponse"/></message>
+
+  <!-- ===== PortType ===== -->
+  <portType name="DossierPatientPortType">
+    <operation name="verifierDroitsCNAM">
+      <documentation>Vérifie les droits CNAM et le taux de couverture pour un acte donné.</documentation>
+      <input message="tns:verifierDroitsCNAMInput"/>
+      <output message="tns:verifierDroitsCNAMOutput"/>
+    </operation>
+    <operation name="emettreFeuilleDeSoins">
+      <documentation>Enregistre un acte médical coté et émet une feuille de soins certifiée.</documentation>
+      <input message="tns:emettreFeuilleDeSoinsInput"/>
+      <output message="tns:emettreFeuilleDeSoinsOutput"/>
+    </operation>
+    <operation name="consulterHistorique">
+      <documentation>Retourne l'historique médical certifié (actes facturés) du patient.</documentation>
+      <input message="tns:consulterHistoriqueInput"/>
+      <output message="tns:consulterHistoriqueOutput"/>
+    </operation>
+    <operation name="consulterDossier">
+      <documentation>Retourne le dossier administratif et médical de base du patient.</documentation>
+      <input message="tns:consulterDossierInput"/>
+      <output message="tns:consulterDossierOutput"/>
+    </operation>
+    <operation name="comparerGaranties">
+      <documentation>Compare la prise en charge de deux actes pour le régime du patient.</documentation>
+      <input message="tns:comparerGarantiesInput"/>
+      <output message="tns:comparerGarantiesOutput"/>
+    </operation>
+  </portType>
+
+  <!-- ===== Binding SOAP 1.1 document/literal ===== -->
+  <binding name="DossierPatientBinding" type="tns:DossierPatientPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <operation name="verifierDroitsCNAM">
+      <soap:operation soapAction="http://smarthealth.tn/dossier/verifierDroitsCNAM"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="emettreFeuilleDeSoins">
+      <soap:operation soapAction="http://smarthealth.tn/dossier/emettreFeuilleDeSoins"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="consulterHistorique">
+      <soap:operation soapAction="http://smarthealth.tn/dossier/consulterHistorique"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="consulterDossier">
+      <soap:operation soapAction="http://smarthealth.tn/dossier/consulterDossier"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+    <operation name="comparerGaranties">
+      <soap:operation soapAction="http://smarthealth.tn/dossier/comparerGaranties"/>
+      <input><soap:body use="literal"/></input>
+      <output><soap:body use="literal"/></output>
+    </operation>
+  </binding>
+
+  <!-- ===== Service ===== -->
+  <service name="DossierPatientService">
+    <documentation>Système institutionnel (legacy) : dossier patient &amp; facturation CNAM.</documentation>
+    <port name="DossierPatientPort" binding="tns:DossierPatientBinding">
+      <soap:address location="http://localhost:8001/ws/dossier"/>
+    </port>
+  </service>
+</definitions>

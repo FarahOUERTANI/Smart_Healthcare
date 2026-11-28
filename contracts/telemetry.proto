@@ -1,0 +1,69 @@
+// Contrat gRPC du service de Télémétrie Médicale & Alertes Urgences
+// Smart Healthcare — Service Oriented Computing 2026-2027
+syntax = "proto3";
+
+package telemetry;
+
+service TelemetryService {
+  // Client streaming : un capteur IoT envoie en continu ses mesures à la centrale
+  rpc StreamVitals (stream VitalSign) returns (StreamSummary);
+
+  // Server streaming : la centrale diffuse les mesures en temps réel (dashboard)
+  rpc SubscribeVitals (SubscribeRequest) returns (stream VitalSign);
+
+  // Server streaming : diffusion des alertes prioritaires (orchestrateur, dashboard)
+  rpc SubscribeAlerts (SubscribeRequest) returns (stream Alert);
+
+  // Unaire : dernière mesure connue d'un patient
+  rpc GetLatestVitals (PatientRequest) returns (VitalSign);
+
+  // Unaire : déclenchement manuel d'une alerte (bouton d'urgence / démo)
+  rpc TriggerAlert (TriggerAlertRequest) returns (Alert);
+}
+
+message VitalSign {
+  string patientId       = 1;
+  string deviceId        = 2;
+  int32  heartRate       = 3;  // battements / minute
+  int32  spo2            = 4;  // saturation O2 en %
+  double temperature     = 5;  // °C
+  int32  systolic        = 6;  // mmHg
+  int32  diastolic       = 7;  // mmHg
+  int32  respiratoryRate = 8;  // cycles / minute
+  bool   fallDetected    = 9;  // accéléromètre
+  int64  timestamp       = 10; // epoch ms
+}
+
+message StreamSummary {
+  int32 received     = 1;
+  int32 alertsRaised = 2;
+}
+
+message SubscribeRequest {
+  string patientId = 1; // vide = tous les patients
+}
+
+message PatientRequest {
+  string patientId = 1;
+}
+
+message TriggerAlertRequest {
+  string patientId = 1;
+  string type      = 2; // CRISE_CARDIAQUE | DETRESSE_RESPIRATOIRE | CHUTE | ...
+}
+
+enum Severity {
+  INFO     = 0;
+  WARNING  = 1;
+  CRITICAL = 2;
+}
+
+message Alert {
+  string    alertId   = 1;
+  string    patientId = 2;
+  string    type      = 3;
+  Severity  severity  = 4;
+  string    message   = 5;
+  VitalSign vitals    = 6;
+  int64     timestamp = 7;
+}
